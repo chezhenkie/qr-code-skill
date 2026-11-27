@@ -78,7 +78,7 @@ jobs:
       - name: rust table
         if: hashFiles('rust-src/Cargo.toml') != ''
         run: |
-          cargo run --quiet --release --locked --manifest-path rust-src/Cargo.toml --example versions < spec/corpus.txt > "$RUNNER_TEMP/rs.tsv"
+          cargo run --quiet --release --locked --manifest-path rust-src/Cargo.toml --example versions < specsheet/corpus.txt > "$RUNNER_TEMP/rs.tsv"
       - name: compare
         if: hashFiles('rust-src/Cargo.toml') != ''
         run: python tools/parity.py --check "$RUNNER_TEMP/rs.tsv"

@@ -1,6 +1,6 @@
 """Differential sweep: the Python line against a built binary.
 
-Runs both implementations over spec/corpus.txt and a fixed page set, then
+Runs both implementations over specsheet/corpus.txt and a fixed page set, then
 compares exit code, printed path names, decoded payload, PNG dimensions and
 page bytes. PNG bytes are not compared: two encoders write different valid
 files for the same symbol.
@@ -39,7 +39,7 @@ def cleanup():
 
 atexit.register(cleanup)
 PY_SCRIPT = os.path.join(REPO, "python", "make-qr.py")
-CORPUS = os.path.join(REPO, "spec", "corpus.txt")
+CORPUS = os.path.join(REPO, "specsheet", "corpus.txt")
 EXTRA_PAYLOADS = [
     "ab",
     "https://example.com/qr-test",

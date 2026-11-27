@@ -1,6 +1,6 @@
 """Freeze and check the command-line surface of the generator.
 
-The fixture in spec/argv-matrix.json records exit code, stdout and stderr for
+The fixture in specsheet/argv-matrix.json records exit code, stdout and stderr for
 each case. Cases run against the binary for the host architecture under agent-skill/bin, or
 the one given with --target; the harness normalises the program name and scratch
 paths, collapses whitespace in stderr, and compares help stdout with whitespace
@@ -24,7 +24,7 @@ import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(TOOLS)
-FIXTURE = os.path.join(REPO, "spec", "argv-matrix.json")
+FIXTURE = os.path.join(REPO, "specsheet", "argv-matrix.json")
 WORK = os.path.join(TOOLS, ".artifacts", "matrix")
 
 

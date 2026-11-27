@@ -149,8 +149,8 @@ Deletion is a manual step; nothing removes the files later. A payload over capac
 | `rust-src/` | The crate: command line, encoder, PNG writer, terminal renderer, viewer template |
 | `tools/gate.py` | 56-check acceptance gate over the shipped binary |
 | `tools/argv_matrix.py` | 33-case command-line harness against the frozen fixture |
-| `tools/parity.py` | Symbol parity against segno over `spec/corpus.txt` |
-| `spec/` | Behaviour contract, frozen command-line fixture, parity corpus |
+| `tools/parity.py` | Symbol parity against segno over `specsheet/corpus.txt` |
+| `specsheet/` | Behaviour contract, frozen command-line fixture, parity corpus |
 | `docs/` | Process manuals, the flow page and the sample images |
 | `CHANGELOG.md` | Version history |
 | `REQUIREMENTS.md` | Host, runtime, scanning and build requirements |

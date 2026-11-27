@@ -1,8 +1,8 @@
 """Compare segno's symbol choice with the Rust encoder over a fixed corpus.
 
-The corpus is committed as hex lines in spec/corpus.txt so both sides read the
+The corpus is committed as hex lines in specsheet/corpus.txt so both sides read the
 same bytes. The Python table is the reference; the Rust table comes from
-`cargo run --example versions < spec/corpus.txt`.
+`cargo run --example versions < specsheet/corpus.txt`.
 
 Payloads where segno selects kanji mode are excluded: the port has no kanji
 segment and writes UTF-8 byte mode instead, so it can need more versions.
@@ -18,7 +18,7 @@ import sys
 import segno
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CORPUS = os.path.join(REPO, "spec", "corpus.txt")
+CORPUS = os.path.join(REPO, "specsheet", "corpus.txt")
 
 
 def build_corpus():

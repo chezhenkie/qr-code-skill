@@ -1,6 +1,6 @@
 # Requirements
 
-What a host needs to run the generator, and what a development machine needs to check or rebuild it. The behaviour contract is `spec/qr-spec.md`.
+What a host needs to run the generator, and what a development machine needs to check or rebuild it. The behaviour contract is `specsheet/qr-spec.md`.
 
 ## Supported hosts
 

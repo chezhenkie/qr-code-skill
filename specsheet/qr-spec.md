@@ -9,7 +9,7 @@
 | Owner | skill maintainer |
 | Stakeholders | agent operators who load the skill, reviewers of the port |
 | Approvers | owner, reviewer |
-| Related | agent-skill/SKILL.md, README.md, REQUIREMENTS.md, tools/gate.py, tools/argv_matrix.py, spec/argv-matrix.json, CHANGELOG.md, docs/specsheet-design-and-review-manual.md, docs/audit-process-manual.md, docs/changelog-build-and-release-manual.md, docs/python-to-rust-refactor-pitfalls.md |
+| Related | agent-skill/SKILL.md, README.md, REQUIREMENTS.md, tools/gate.py, tools/argv_matrix.py, specsheet/argv-matrix.json, CHANGELOG.md, docs/specsheet-design-and-review-manual.md, docs/changelog-build-and-release-manual.md, docs/python-to-rust-refactor-pitfalls.md |
 | Scope | the shipped skill, SKILL.md and the generator; the gate is verification, not product |
 
 ## 1. Problem and goals
@@ -82,7 +82,7 @@ Components and responsibilities:
 - Generator: argument parsing, validation, symbol encoding, the post-write header check and the viewer page. Owns argument semantics, output naming, stdout and stderr text, exit codes.
 - Symbol encoder: module layout, mask selection, PNG raster. Owns module content and pixel output.
 - `tools/gate.py`: black-box harness that runs the shipped artefact, decodes its output and asserts the contract. Stays in Python, is not shipped.
-- `tools/argv_matrix.py`: runs the command-line cases in `spec/argv-matrix.json` against the shipped artefact or a target binary. The fixture is frozen from the binary; the harness normalises the program name and scratch paths, collapses whitespace in stderr, and compares help stdout with whitespace collapsed because the usage line wraps on the program name. `--check-manifest` ties the fixture stamp to `rust-src/Cargo.toml`.
+- `tools/argv_matrix.py`: runs the command-line cases in `specsheet/argv-matrix.json` against the shipped artefact or a target binary. The fixture is frozen from the binary; the harness normalises the program name and scratch paths, collapses whitespace in stderr, and compares help stdout with whitespace collapsed because the usage line wraps on the program name. `--check-manifest` ties the fixture stamp to `rust-src/Cargo.toml`.
 - `.github/pe_subsystem.py`: reads the PE header of a Windows binary and fails unless the subsystem is 3 and the import table names no redistributable runtime.
 - `tools/diff_python.py`: differential sweep over the corpus and a page set, comparing a binary with the Python line. Run on Windows and Linux before deletion, kept for a re-run against a script taken from git history.
 - `SKILL.md`: the text an agent reads; owns discovery, usage guidance, the platform-to-binary rule and the secrets rule.
@@ -93,7 +93,7 @@ Data flow: argv -> validated payload -> symbol -> painted text on stdout by defa
 
 There is no persistent state, no configuration file and no service. Each run is independent.
 
-Repository layout: the skill payload lives in `agent-skill\` with `SKILL.md` and `bin\`; the crate lives in `rust-src\`, the gate in `tools\`, and `spec\` and `docs\` hold documents and history. `temp\`, `logs\` and `releases\` are untracked scratch. Nothing in the tree is shipped except the `agent-skill\` folder.
+Repository layout: the skill payload lives in `agent-skill\` with `SKILL.md` and `bin\`; the crate lives in `rust-src\`, the gate in `tools\`, and `specsheet\` and `docs\` hold documents and history. `temp\`, `logs\` and `releases\` are untracked scratch. Nothing in the tree is shipped except the `agent-skill\` folder.
 
 The Python line was the source of truth until 0.8.0. The generator is deleted from the tree, git history holds the only copies, and the product does not run it.
 
@@ -169,7 +169,7 @@ Recovery is always a corrected re-run; the tool holds no state that a failed run
   - Applies: section 5 (one strict UTF-8 read, invalid input to `FAIL read`, no lossy path), section 6 (Result branches instead of `unwrap`), section 7 (release profile, `overflow-checks` if arithmetic is added), section 8 (the `-f` strip set only), section 10 (argv parity, path derivation, stdout encoding), section 11 (console subsystem choice), and section 12 (checklist and golden differential test).
   - Does not apply, with reason: section 1 (the program writes one file once, there is no loop of small writes), section 2 (no string building in a loop), section 3 (no per-iteration allocation in application code), section 4 (no bignum arithmetic), section 9 (no decode chain with error handlers).
   - A mechanical port must not add buffering, tables or decoders that the behaviour does not need.
-- Kanji mode is not reproduced. segno selects it for text that Shift-JIS encodes; the port writes UTF-8 byte mode instead, so such a payload can need one or more extra versions. `spec/corpus.txt` excludes those payloads and the decision history records the difference.
+- Kanji mode is not reproduced. segno selects it for text that Shift-JIS encodes; the port writes UTF-8 byte mode instead, so such a payload can need one or more extra versions. `specsheet/corpus.txt` excludes those payloads and the decision history records the difference.
 - The port keeps the same message text and exit codes; deviations need a recorded decision.
 
 ## 9. Validation
