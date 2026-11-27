@@ -6,7 +6,7 @@ The generator is a native binary: Windows and Linux builds for x86_64 and ARM64,
 
 ## Flow
 
-[<img src="docs/app-flow-dark.png" width="144" alt="Dark flow page with the terminal path and the disk path">](https://chezhenkie.github.io/qr-code-skill/)
+[<img src="docs/app-flow-light.png" width="144" alt="Light flow page with the terminal path and the disk path">](https://chezhenkie.github.io/qr-code-skill/)
 
 The [flow page](https://chezhenkie.github.io/qr-code-skill/) shows both output paths, terminal display or files on disk, with light, dark and print modes.
 
