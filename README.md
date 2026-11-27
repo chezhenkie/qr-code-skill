@@ -6,9 +6,9 @@ The generator is a native binary: Windows and Linux builds for x86_64 and ARM64,
 
 ## Flow
 
-[<img src="docs/app-flow-dark.png" width="144" alt="Dark flow page with the display path and the disk path">](https://chezhenkie.github.io/qr-code-skill/)
+[<img src="docs/app-flow-dark.png" width="144" alt="Dark flow page with the terminal path and the disk path">](https://chezhenkie.github.io/qr-code-skill/)
 
-The [flow page](https://chezhenkie.github.io/qr-code-skill/) shows both output paths, display only or files on disk, with light, dark and print modes.
+The [flow page](https://chezhenkie.github.io/qr-code-skill/) shows both output paths, terminal display or files on disk, with light, dark and print modes.
 
 ## Samples
 
@@ -120,7 +120,7 @@ The output is UTF-8 text with a colour prefix and needs a monospaced terminal. K
 | `--version` | Print the version | |
 
 File input is stripped of surrounding whitespace before encoding; text is encoded as given, and a file above 1 MiB is refused. Paths are passed to the file system unchanged, so a name that is not valid Unicode works; a printed path shows such a name with the replacement character.
-In save mode the PNG is written by the tool itself as a 1-bit greyscale image under a temporary name beside the output, checked against the symbol size with the closing chunk required, then renamed into place; a mismatch removes the temporary file and exits 1, so a printed path points at a complete image of the intended module count and an existing image is replaced only by a checked one. A destination that exists and is read-only is refused with one `FAIL write` line and left untouched. The page path is compared with the PNG path before anything is written, so the two can never be one file. The page builds its image reference from the name's bytes, percent-encoded, scales the image to 70vmin of the shorter viewport side, and carries a viewport tag so the size holds on a phone.
+In save mode the PNG is written by the tool itself as a 1-bit greyscale image under a temporary name beside the output, checked against the symbol size with the closing chunk required, then renamed into place; a mismatch removes the temporary file and exits 1, so a printed path points at a complete image of the intended module count and an existing image is replaced only by a checked one. A destination that exists and is read-only is refused with one `FAIL write` line and left untouched. The page path is compared with the PNG path before anything is written, so the two can never be one file. The page builds its image reference from the name's bytes, percent-encoded, scales the image to 70vmin of the shorter viewport side, and carries a viewport tag so the size holds on a phone. On Windows the page reference uses the UTF-8 form of the name, so an unpaired surrogate cannot be referenced.
 
 ## Cleanup
 
@@ -151,7 +151,7 @@ Deletion is a manual step; nothing removes the files later. A payload over capac
 | `tools/argv_matrix.py` | 33-case command-line harness against the frozen fixture |
 | `tools/parity.py` | Symbol parity against segno over `spec/corpus.txt` |
 | `spec/` | Behaviour contract, frozen command-line fixture, parity corpus |
-| `docs/` | Process manuals and the sample images |
+| `docs/` | Process manuals, the flow page and the sample images |
 | `CHANGELOG.md` | Version history |
 | `REQUIREMENTS.md` | Host, runtime, scanning and build requirements |
 
@@ -171,7 +171,7 @@ CI runs the gate and the matrix on Windows and Linux for x86_64 and ARM64, and o
 
 ## Limits
 
-- Level M only. Byte mode holds 2331 bytes of text, digits and uppercase fit more; longer input fails with one line.
+- Level M only. Byte mode holds 2331 bytes of text; digits and uppercase fit more. Input beyond the mode's capacity fails with one line.
 - A UTF-8 input file holds at most 1 MiB; a larger file fails with one `FAIL read:` line.
 - `--border` accepts 0 to 16 in both modes; `--scale` accepts 1 to 100 in save mode. A quiet zone of 4 or more modules scans best.
 - The terminal rendering draws one column per module plus the quiet zone; a window narrower than that wraps the symbol and breaks the scan.

@@ -42,7 +42,7 @@ On Linux the binary is `~/.config/opencode/skills/qr/bin/qr`, or `bin/qr-arm64` 
 - `--title` sets the viewer caption and requires `--html`; it is never encoded.
 - `--version` prints the version and exits 0.
 
-Error correction is fixed at level M, and every symbol is a regular QR code, never Micro QR. The viewer page percent-encodes the image file name for its src attribute, so names with `#`, `?` or `%` load, and scales the image to 70vmin (the shorter side of the viewport). It never contains the encoded text.
+Error correction is fixed at level M, and every symbol is a regular QR code, never Micro QR. The viewer page percent-encodes the image file name for its src attribute, so names with `#`, `?` or `%` load, and scales the image to 70vmin (the shorter side of the viewport). On Windows the reference uses the UTF-8 form of the name, so an unpaired surrogate cannot be referenced. It never contains the encoded text.
 
 ## Show on screen
 

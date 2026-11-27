@@ -89,7 +89,7 @@ Components and responsibilities:
 - Viewer page: static HTML next to the PNG, no script, one image reference.
 - Terminal renderer: `rust-src/src/term.rs` owns the block glyphs, the painted background, the two-rows-per-cell pairing and the quiet zone. It turns the encoded symbol into a string and has no filesystem access.
 
-Data flow: argv -> validated payload -> symbol -> painted text on stdout by default; with save mode, symbol -> PNG on disk -> header check -> stdout paths -> optional page.
+Data flow: argv -> validated payload -> symbol -> painted text on stdout by default; with save mode, symbol -> PNG on disk -> header check -> optional page -> stdout paths.
 
 There is no persistent state, no configuration file and no service. Each run is independent.
 
@@ -195,12 +195,12 @@ Recovery is always a corrected re-run; the tool holds no state that a failed run
 | QR-19 | gate exit code and one-line stderr | `missing file is one FAIL read line`, `non utf8 file is one FAIL read line`, `blocks output parent with FAIL write`, `blocks page with FAIL write`, `read-only output is refused` |
 | QR-20 | gate exit code and matrix help cases | `help exits 0`; the matrix compares the help text after whitespace collapse |
 | QR-21 | gate decode with stdin attached | `stdin is ignored` |
-| QR-22 | gate exit code and stdout; matrix version case; version tie job | `version prints one line`; the matrix case `version`; `version tie manifest=1.2.0 fixture=1.2.0` |
+| QR-22 | gate exit code and stdout; matrix version case; version tie job | `version prints one line`; the matrix case `version`; `version tie manifest=1.2.1 fixture=1.2.1` |
 | QR-23, QR-24, NFR-12 | gate terminal rebuild, directory listing and save default | `term exits 0 with no stderr`, `term writes nothing to disk`, `term decodes to the payload`, `term keeps a square white quiet zone`, `term border 0 gives a bare 21-module grid`, `term oversize writes nothing`, `save writes qr.png and prints the path`, `save writes a decodable PNG` |
 | QR-25 | gate run with a name that is not valid Unicode on Windows and Linux; unit tests on the path code on every platform | `a name that is not valid unicode is used exactly` (macOS skips it: the file system refuses the name); `a_non_utf8_path_value_survives_both_forms`, `a_page_path_keeps_a_non_utf8_name`, `an_unreadable_positional_or_title_is_a_usage_error` |
 | QR-08, QR-12 at the range maximum | gate probe of the largest image | `scale 100 border 16 gives a 20900 pixel image`, `the largest image ends with IEND` |
 | NFR-01, NFR-02, NFR-07 | static inspection and repeat-run hash | no network code in the tree; one static binary with no runtime dependency; two runs of the same payload give the same PNG digest |
-| NFR-04, NFR-05, NFR-10 | measurement on the reference machine | 10.3 ms maximum, 0.97 MiB peak commit, 361472, 346112, 665352, 716608 and 555008 bytes |
+| NFR-04, NFR-05, NFR-10 | measurement on the reference machine | 10.3 ms maximum, 0.97 MiB peak commit, 373760, 355840, 675840, 719592 and 556416 bytes |
 | D-01 to D-03, NFR-09 | install into a scratch folder, `readelf` shows no `NEEDED`, run on Alpine | scratch copy of `SKILL.md` and `bin` runs and prints both paths; the readelf and `alpine:3.21` jobs are green for both Linux builds, and the five binaries pass the gate on their own runners, macOS included (run 43805428587) |
 | D-04, D-05 | release notes carry sizes and digests; the five binaries report the same `--version` | 1.1.0: all five print 1.1.0; v1.1.0 is tagged on 3cdd391 and published with five archives, 130178, 126596, 299016, 297308 and 229378 bytes, each digest in the notes; the assets were re-downloaded and hash-compared, and the extracted Windows binary passed the gate 45 of 45 and the matrix 30 of 30 |
 | D-04, D-05 | same check on the 1.1.1 artifacts | 1.1.1: all five print 1.1.1; v1.1.1 is tagged on 80d861f and published with five archives, 130310, 126673, 299152, 297409 and 229541 bytes, each digest in the notes; the assets were re-downloaded and hash-compared, and the extracted Windows binary passed the gate 45 of 45 and the matrix 30 of 30 |
