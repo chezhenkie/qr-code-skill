@@ -4,7 +4,7 @@ An agent skill that turns short text or a UTF-8 file into a scannable QR code. B
 
 The generator is a native binary: Windows and Linux builds for x86_64 and ARM64, and a macOS ARM64 build, ship in the repository, so the host needs no interpreter, package manager or network access. Error correction is fixed at level M, every symbol is a regular QR code, and the viewer page never contains the encoded text.
 
-## Flow
+## Diagram Flow
 
 [<img src="docs/app-flow-light.png" width="144" alt="Light flow page with the terminal path and the disk path">](https://chezhenkie.github.io/qr-code-skill/)
 
