@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Title | qr: offline QR code generator skill |
-| Purpose | Pin observable behaviour of the skill, first for the Python line, then as the acceptance target for the Rust line that replaces it |
+| Purpose | Pin observable behaviour of the skill |
 | Status | implemented |
 | Version | 1.2.1 |
 | Owner | skill maintainer |
@@ -27,8 +27,6 @@ Goals:
 Non-goals: decoding, batch generation, SVG or EPS output, logos or branding, animated codes, a choice of error-correction level, network delivery, a GUI, Intel macOS builds. Decoding, other symbologies and image input are planned as separate crates after the public switch.
 
 ## 2. Functional requirements
-
-QR-22 applies to the 0.8.0 binary; the 0.7.1 Python line had no `--version` flag. QR-23 and QR-24 apply from 0.10.0; 0.9.0 carried the same terminal rendering behind an opt-in `--term` flag, which 0.10.0 removed. QR-25 applies from 1.2.1.
 
 | Id | Required behaviour | Failure behaviour |
 |---|---|---|
@@ -84,7 +82,7 @@ Components and responsibilities:
 - `tools/gate.py`: black-box harness that runs the shipped artefact, decodes its output and asserts the contract. Stays in Python, is not shipped.
 - `tools/argv_matrix.py`: runs the command-line cases in `specsheet/argv-matrix.json` against the shipped artefact or a target binary. The fixture is frozen from the binary; the harness normalises the program name and scratch paths, collapses whitespace in stderr, and compares help stdout with whitespace collapsed because the usage line wraps on the program name. `--check-manifest` ties the fixture stamp to `rust-src/Cargo.toml`.
 - `.github/pe_subsystem.py`: reads the PE header of a Windows binary and fails unless the subsystem is 3 and the import table names no redistributable runtime.
-- `tools/diff_python.py`: differential sweep over the corpus and a page set, comparing a binary with the Python line. Run on Windows and Linux before deletion, kept for a re-run against a script taken from git history.
+- `tools/diff_python.py`: differential sweep over the corpus and a page set, comparing a binary with the Python line, kept for a re-run against a script taken from git history.
 - `SKILL.md`: the text an agent reads; owns discovery, usage guidance, the platform-to-binary rule and the secrets rule.
 - Viewer page: static HTML next to the PNG, no script, one image reference.
 - Terminal renderer: `rust-src/src/term.rs` owns the block glyphs, the painted background, the two-rows-per-cell pairing and the quiet zone. It turns the encoded symbol into a string and has no filesystem access.
@@ -95,7 +93,7 @@ There is no persistent state, no configuration file and no service. Each run is 
 
 Repository layout: the skill payload lives in `agent-skill\` with `SKILL.md` and `bin\`; the crate lives in `rust-src\`, the gate in `tools\`, and `specsheet\` and `docs\` hold documents and history. `temp\`, `logs\` and `releases\` are untracked scratch. Nothing in the tree is shipped except the `agent-skill\` folder.
 
-The Python line was the source of truth until 0.8.0. The generator is deleted from the tree, git history holds the only copies, and the product does not run it.
+The generator is deleted from the tree, git history holds the only copies, and the product does not run it.
 
 ## 5. Interfaces
 
@@ -111,7 +109,7 @@ Command line:
 | `--html` | flag | off | writes the page |
 | `--title` | string | default `qr code` | page only, never encoded; requires `--html` |
 | `--save` | flag | off | writes the PNG instead of printing to the terminal |
-| `--version` | flag | off | prints the version, added by the port |
+| `--version` | flag | off | prints the version |
 | `-h`, `--help` | flag | off | prints usage on stdout and exits 0 |
 
 Streams: by default stdout carries the painted symbol and no path. In save mode stdout carries the absolute paths, one per line, and nothing else on success. stderr carries one line for a runtime failure, prefixed `FAIL`. Usage errors use the argparse-compatible text on stderr.
@@ -129,7 +127,7 @@ Files: in save mode the PNG is the only required output and the page is optional
 | D-05 | The built binaries are committed under `agent-skill/bin/` in this repo, because an install is a folder copy. A rebuild replaces them; sizes and digests go in the release notes, and NFR-10 records the measured sizes. |
 | D-06 | The gate and its decoder dependencies are not shipped and are not needed on the target. |
 
-Breaking-change rule: flag names, defaults, ranges, message text, path derivation and exit codes are the contract. Removing a flag or narrowing a range is breaking; adding a flag with a default that preserves existing output is compatible. Replacing the shipped artefact from a script to a binary is breaking for installers, so the port releases as 0.8.0, one minor step above 0.7.0. 1.0.0 marks the stable install model: native binaries for every shipped platform in one folder, one command line, no planned breaking change.
+Breaking-change rule: flag names, defaults, ranges, message text, path derivation and exit codes are the contract. Removing a flag or narrowing a range is breaking; adding a flag with a default that preserves existing output is compatible. Replacing the shipped artefact from a script to a binary is breaking for installers. Stable install model: native binaries for every shipped platform in one folder, one command line, no planned breaking change.
 
 ## 6. Functionality and states
 
@@ -213,7 +211,7 @@ Acceptance criteria for the port, and the evidence: the gate passes with the Rus
 
 | Phase | State |
 |---|---|
-| Define | closed 2026-11-15: problem, goals, non-goals, requirements |
+| Define | closed: problem, goals, non-goals, requirements |
 | Design | closed: architecture, interfaces, distribution, states, security, validation map |
 | Build, Python 0.7.0 | shipped and gated: 15 of 15 |
 | Build, Python 0.7.1 | gated: 35 of 35 |
@@ -226,14 +224,14 @@ Acceptance criteria for the port, and the evidence: the gate passes with the Rus
 | Build, 1.1.1 | failure paths: over-capacity writes nothing before output directories, failed page write removes the partial page; 45 checks and 30 matrix cases |
 | Build, 1.2.0 | audit closure: static CRT on both Windows targets with an import check, page path equal to the PNG refused, checked stdout, 1 MiB input bound, version tie, percent-encoded page name, 49 checks and 33 matrix cases |
 | Build, 1.2.1 | audit follow-up: paths kept as operating-system strings, output written under a temporary name and renamed, read-only destinations refused, the largest image measured; 56 checks (55 on macOS) and 33 matrix cases |
-| Release, 0.8.0 | shipped 2026-11-15: v0.8.0 tagged on b976acf, two archives published, assets re-verified at the release page |
-| Release, 0.10.0 | shipped 2026-11-16: v0.10.0 tagged on fecf43d, two archives published, assets re-verified at the release page |
-| Release, 0.10.1 | shipped 2026-11-16: v0.10.1 tagged on 7517fd1, two archives published, assets re-verified at the release page |
-| Release, 1.0.0 | shipped 2026-11-16: v1.0.0 tagged on a9be694, four archives published, assets re-verified at the release page |
-| Release, 1.1.0 | shipped 2026-11-16: v1.1.0 tagged on 3cdd391, five archives published, assets re-verified at the release page |
-| Release, 1.1.1 | shipped 2026-11-16: v1.1.1 tagged on 80d861f, five archives published, assets re-verified at the release page |
-| Release, 1.2.0 | shipped 2026-11-16: v1.2.0 tagged on 6c4bdd4, five archives published, assets re-verified at the release page |
-| Release, 1.2.1 | shipped 2026-11-16: v1.2.1 tagged on 8218093, five archives published, assets re-verified at the release page |
+| Release, 0.8.0 | shipped: v0.8.0 tagged on b976acf, two archives published, assets re-verified at the release page |
+| Release, 0.10.0 | shipped: v0.10.0 tagged on fecf43d, two archives published, assets re-verified at the release page |
+| Release, 0.10.1 | shipped: v0.10.1 tagged on 7517fd1, two archives published, assets re-verified at the release page |
+| Release, 1.0.0 | shipped: v1.0.0 tagged on a9be694, four archives published, assets re-verified at the release page |
+| Release, 1.1.0 | shipped: v1.1.0 tagged on 3cdd391, five archives published, assets re-verified at the release page |
+| Release, 1.1.1 | shipped: v1.1.1 tagged on 80d861f, five archives published, assets re-verified at the release page |
+| Release, 1.2.0 | shipped: v1.2.0 tagged on 6c4bdd4, five archives published, assets re-verified at the release page |
+| Release, 1.2.1 | shipped: v1.2.1 tagged on 8218093, five archives published, assets re-verified at the release page |
 
 Port increments, each closing at Gate 2:
 
@@ -244,17 +242,17 @@ Port increments, each closing at Gate 2:
 5. P5: terminal display. Gate met by the 47 checks, which rebuild the printed blocks into a bitmap, decode the payload and require an empty working directory after the run. 0.9.0 shipped this behind `--term`.
 6. P6: terminal display by default. Gate met by 45 checks and 30 matrix cases: a run with no output option leaves the working directory empty, and `--save` writes a decodable PNG.
 
-Gate 1 is closed; OQ-1 to OQ-5 are closed. Gate 4 closed 2026-11-16: the spec matches the 1.2.0 binaries, the audit findings are closed, and the status moves to implemented.
+Gate 1 is closed; OQ-1 to OQ-5 are closed. Gate 4 closed: the spec matches the 1.2.0 binaries, the audit findings are closed, and the status moves to implemented.
 
 ## 11. Open questions
 
 | Id | Question | Owner | Consequence if open |
 |---|---|---|---|
-| OQ-1 | Closed 2026-11-15: the skill ships per-platform binaries inside the qr folder, and the Rust line replaces Python, which is deleted from the tree and kept only as history. Alpine x86_64 is a target. | maintainer | none |
-| OQ-2 | Closed 2026-11-15: after the port the version lives in `rust-src\Cargo.toml` alone, SKILL.md carries no second number, and `--version` prints the manifest value. | maintainer | none |
-| OQ-3 | Closed 2026-11-15: stdout and stderr are UTF-8 on every platform. The ANSI codepage on Windows is a property of the Python line and is not reproduced; the differential harness compares message streams as text and file bytes exactly. | maintainer | none |
-| OQ-4 | Closed 2026-11-15: the gate stays in Python on the development machine, is not shipped and does not run on Alpine. | maintainer | none |
-| OQ-5 | Closed 2026-11-15: Alpine verification runs in GitHub Actions. The workflow checks `bin/qr` with `readelf` for a NEEDED entry and runs it in an `alpine:3.21` container, then replays the CLI matrix against the static binary. No local Docker, Rust toolchain or WSL is needed. | maintainer | none |
+| OQ-1 | Closed: the skill ships per-platform binaries inside the qr folder, and the Rust line replaces Python, which is deleted from the tree and kept only as history. Alpine x86_64 is a target. | maintainer | none |
+| OQ-2 | Closed: after the port the version lives in `rust-src\Cargo.toml` alone, SKILL.md carries no second number, and `--version` prints the manifest value. | maintainer | none |
+| OQ-3 | Closed: stdout and stderr are UTF-8 on every platform. The ANSI codepage on Windows is a property of the Python line and is not reproduced; the differential harness compares message streams as text and file bytes exactly. | maintainer | none |
+| OQ-4 | Closed: the gate stays in Python on the development machine, is not shipped and does not run on Alpine. | maintainer | none |
+| OQ-5 | Closed: Alpine verification runs in GitHub Actions. The workflow checks `bin/qr` with `readelf` for a NEEDED entry and runs it in an `alpine:3.21` container, then replays the CLI matrix against the static binary. No local Docker, Rust toolchain or WSL is needed. | maintainer | none |
 
 ## 12. Decision history
 
